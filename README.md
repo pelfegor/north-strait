@@ -1,33 +1,31 @@
-# Маяки и мосты
+# Lighthouses and Bridges · Маяки и мосты
 
-Японская головоломка хаши (Hashiwokakero) с новым ограничением на переправах. На карте 23 рядом с пятёркой стоит синий буй. Если провести там мост, он должен быть двойным. Удастся ли оставить пролив пустым и всё же соединить острова?
+[Play the daily puzzle](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#today) · [Try the first map](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#free-1) · [Карта дня](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#today) · [Обучение](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#free-1)
 
-**[Играть бесплатно](https://rawcdn.githack.com/pelfegor/north-strait/7be77fe6e27e60b0d12876d4ac2244ce5590b2bb/docs/index.html)** · [Сразу к карте 23](https://rawcdn.githack.com/pelfegor/north-strait/7be77fe6e27e60b0d12876d4ac2244ce5590b2bb/docs/index.html#free-23)
+RawGitHack may show a notice with ads. Select **Open the page**. The game itself has no ads. The EN / RU button changes the language while you play.
 
-Если сервис просмотра GitHub показывает уведомление об источнике, выберите **Open the page**. На промежуточной странице возможна реклама самого сервиса.
+## How to play
 
-**[Скачать бесплатную игру](https://github.com/pelfegor/north-strait/releases/download/v1.0.0/mayaki-1.0.0.html)** · Один файл HTML, 24 карты и задача дня. Откройте скачанный файл в современном Chrome. Интернет и регистрация для игры не нужны.
+Join all islands into one network. The number on an island tells you how many bridges must touch it. Tap two neighbours in the same row or column. Repeat for a double bridge, then once more to clear the channel. No crossings or jumping over islands.
 
-![Подсказка на карте 23 с синим буем](example.png)
+A red buoy marked 1 allows a single bridge. A blue buoy marked 2 allows a double. Both channels may also be empty. Try maps 2 and 3 in the Atlas to learn these rules.
+
+Choose **Daily puzzle** for the same board as other players. The board changes at midnight Moscow time (21:00 UTC), using the device clock. The cycle repeats after 62 days. The 24 practice maps are separate. Each puzzle has one solution. Progress is saved in this browser. Clearing site data can erase it.
 
 ## Как играть
 
-1. Нажмите на два ближайших острова по горизонтали или вертикали. Можно нажать на сам пролив.
-2. Повторите ход для двойного моста. Третий ход убирает оба. Мосты не могут пересекаться.
-3. На отмеченном проливе число на буе задаёт единственный разрешённый размер моста. Вариант оставить воду свободной есть всегда.
-4. Каждый остров должен получить столько мостов, сколько на нём написано. В финале от любого острова можно попасть на любой другой.
+На экране RawGitHack может появиться реклама посредника. Выберите **Open the page**. Кнопка EN / RU переключает язык во время игры.
 
-Начните с карт 1–3. Для задачи посложнее выберите карту 23 в атласе. Карта дня меняется в полночь по Москве, цикл длится 62 дня. У каждой карты одно решение. Прогресс хранится в браузере на этом устройстве, очистка данных его удалит.
+Свяжите все острова в одну сеть. Число показывает, сколько мостов должно подходить к острову. Выберите два соседних острова по горизонтали или вертикали. Повторите ход, чтобы построить двойной мост. Третий ход уберёт оба моста. Пересекать другие мосты и перепрыгивать через острова нельзя.
 
-<a id="expedition"></a>
-## Экспедиция
+Красный буй 1 разрешает только одинарный мост, синий буй 2 — только двойной. Отмеченный пролив можно оставить и пустым. Попробуйте оба правила на картах 2 и 3 в атласе.
 
-В дополнении три маршрута по 48 карт с красными буями, синими буями и обоими правилами сразу. На самых больших картах 23 острова. Планируемая цена за набор из 144 карт — 149 ₽ однократно. Продажи закрыты, предзаказы и оплату не принимаем.
+**Карта дня** одинакова для всех. Она меняется в полночь по Москве по часам устройства. Через 62 дня цикл повторяется. Отдельно открыты 24 учебные карты. У каждой задачи одно решение. Ходы сохраняются в браузере. При очистке данных прогресс пропадёт.
 
-[Оценить идею и цену набора](https://github.com/pelfegor/north-strait/issues/1) можно реакцией в обсуждении. Для этого нужен аккаунт GitHub.
+![Карта 23 с подсказкой · Hint on map 23](example.png)
 
-## Для тех, кто интересуется устройством головоломки
+## Expedition · Экспедиция
 
-В [исходнике игры](docs/index.html) функция `chart` строит граф прямой видимости, `solve` проверяет допустимые варианты числа мостов и связность сети. При проверке уникальности поиск останавливается после второго найденного решения. Функция `won` проверяет ваши мосты напрямую. Код работает в браузере без сервера.
+We are considering a pack of 144 additional maps with buoy rules for a single payment of 149 ₽. Sales are closed. [Give feedback on the price](https://github.com/pelfegor/north-strait/issues/1) via a public GitHub reaction.
 
-[Сообщить об ошибке](https://github.com/pelfegor/north-strait/issues) можно с номером карты, последовательностью ходов и версией браузера. Обсуждение публичное. Не указывайте личные сведения.
+Планируем дополнение из 144 карт с буями за 149 ₽ разово. Продажи закрыты. [Оценить идею и цену](https://github.com/pelfegor/north-strait/issues/1) можно публичной реакцией в GitHub. Не указывайте личные сведения.

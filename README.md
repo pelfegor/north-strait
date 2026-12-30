@@ -1,8 +1,8 @@
 # Lighthouses and Bridges · Маяки и мосты
 
-[Play the daily puzzle](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#today) · [Try the first map](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#free-1) · [Карта дня](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#today) · [Обучение](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#free-1)
+[Play the daily puzzle](https://pelfegor.github.io/north-strait/#today) · [Try the first map](https://pelfegor.github.io/north-strait/#free-1) · [Карта дня](https://pelfegor.github.io/north-strait/#today) · [Обучение](https://pelfegor.github.io/north-strait/#free-1)
 
-RawGitHack may show a notice with ads. Select **Open the page**. The game itself has no ads. The EN / RU button changes the language while you play.
+The game opens directly in your browser. Use **EN / RU** to switch languages while you play.
 
 ## How to play
 
@@ -14,7 +14,7 @@ Choose **Daily puzzle** for the same board as other players. The board changes a
 
 ## Как играть
 
-На экране RawGitHack может появиться реклама посредника. Выберите **Open the page**. Кнопка EN / RU переключает язык во время игры.
+Игра открывается прямо в браузере. Кнопка **EN / RU** переключает язык во время игры.
 
 Свяжите все острова в одну сеть. Число показывает, сколько мостов должно подходить к острову. Выберите два соседних острова по горизонтали или вертикали. Повторите ход, чтобы построить двойной мост. Третий ход уберёт оба моста. Пересекать другие мосты и перепрыгивать через острова нельзя.
 
@@ -29,3 +29,11 @@ Choose **Daily puzzle** for the same board as other players. The board changes a
 We are considering a pack of 144 additional maps with buoy rules for a single payment of 149 ₽. Sales are closed. [Give feedback on the price](https://github.com/pelfegor/north-strait/issues/1) via a public GitHub reaction.
 
 Планируем дополнение из 144 карт с буями за 149 ₽ разово. Продажи закрыты. [Оценить идею и цену](https://github.com/pelfegor/north-strait/issues/1) можно публичной реакцией в GitHub. Не указывайте личные сведения.
+
+## Backup · Запасной вход
+
+[Daily puzzle · Карта дня](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#today) · [First map · Обучение](https://rawcdn.githack.com/pelfegor/north-strait/v1.1.0/docs/index.html#free-1)
+
+RawGitHack may show a notice with ads. Choose **Open the page**. If you played there before, use these links to keep your saved moves. Each site stores its own progress.
+
+На запасной странице RawGitHack может быть реклама. Выберите **Open the page**. Если вы уже играли там, пользуйтесь этими ссылками, чтобы продолжить сохранённую партию. У каждого сайта свои сохранения.

@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092a37">
+<title>Маяки и мосты · Логические головоломки</title>
+<meta name="description" content="Соедините острова в одну сеть. Японская головоломка хаши с морскими буями, картой дня и подсказками на русском.">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+:root{--gold:#ffca7a;--text:#fff4da;--muted:#b5d4d6;--navy:#0b2c39;--bright:#84efcf;font:16px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:#082532}
+body{margin:0;overscroll-behavior:none;overflow:hidden}
+main{height:100vh;height:100dvh;max-width:1600px;margin:auto;display:grid;grid-template-columns:1fr min(36%,430px)}
+#sea{position:relative;overflow:hidden;display:grid;place-items:center;container-type:size;background:radial-gradient(ellipse at 30% 10%,#246877,transparent 67%),linear-gradient(170deg,#185160,#103e52 68%,#0e3446);isolation:isolate}
+#sea:before,#sea:after{position:absolute;content:"";inset:0;z-index:-1;background:radial-gradient(#b7e8db55 .78px,transparent 1px) 50% 50%/24px 24px}
+#sea:after{inset:12px;border:1px solid #87d5c54d;background:transparent;outline:1px dashed #bee7d32e;outline-offset:4px}
+#compass{position:absolute;width:min(16cqw,115px);right:2%;top:3%;opacity:.23;color:#f6edc1;z-index:-1}
+#chart{width:min(94cqw,94cqh);aspect-ratio:1;position:relative;touch-action:none}
+#routes,#islands{width:100%;height:100%;position:absolute;inset:0}
+#routes{overflow:visible}#islands{pointer-events:none}
+.stamp{position:absolute;bottom:17px;left:24px;font:11px ui-monospace,monospace;color:#bdedecbd;letter-spacing:.14em}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:#153f4e;border:1px solid #3b6470;min-height:44px;padding:7px 12px;border-radius:12px;font-size:15px;font-weight:600;transition:background .14s,transform .14s}
+button:enabled:hover{background:#255b68}button:enabled:active{transform:scale(.96)}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.52;cursor:default}
+.isle{pointer-events:auto;position:absolute;display:grid;place-items:center;min-height:0;aspect-ratio:1;border-radius:50%;padding:0;translate:-50% -50%;font-family:Georgia,serif;font-variant-numeric:lining-nums;line-height:1;background:transparent;border:0}
+.isle:enabled:hover{background:transparent}
+.isle span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;pointer-events:none;background:#ffebbc;color:#153645;border:2px solid #fff7db;box-shadow:0 3px 0 #b7945f,0 0 0 5px #44868a,0 0 0 7px #90cebd52,0 9px 14px #08253580}
+.isle:enabled:hover span{background:#fff9d5}.isle.selected span{outline:4px solid #ffc051;outline-offset:4px}.isle.choice span{outline:2px dashed #ffe7a4;outline-offset:4px}
+.isle.done span{background:#85e3bc;box-shadow:0 3px 0 #3c9989,0 0 0 5px #44868a,0 0 0 7px #90cebd52}.isle.over span{background:#ff9473;outline:3px solid #9e402b}
+.isle.highlight span{outline:3px solid #fff;outline-offset:4px}
+#log{background:var(--navy);display:flex;flex-direction:column;gap:clamp(9px,2.35vh,24px);justify-content:center;padding:clamp(15px,2.2vw,34px);box-shadow:-6px 0 28px #06243133;z-index:1;overflow:auto}
+.mark{margin-bottom:clamp(12px,3vh,26px);overflow:hidden;border-radius:22px 22px 3px 3px}
+.mark svg{display:block;width:100%}
+.tag{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.24em}
+h1,h2,h3,p{margin:0} h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.12;letter-spacing:-.03em}
+h1{font-size:clamp(28px,3vw,43px);margin-top:4px}h2{font-size:29px}h3{font-size:16px;color:var(--gold)}
+.line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#rules,#close{background:none;min-height:38px;padding:3px 7px;color:var(--muted)}
+#rules{text-decoration:underline;text-underline-offset:3px;border:0;font-weight:400}
+#close{width:40px;flex-shrink:0}
+#where{font-weight:700;font-size:16px}
+.progress{margin:6px 0 14px;height:5px;background:#1f5362;border-radius:4px}
+#bar{display:block;background:var(--bright);height:100%;border-radius:4px;transition:width .25s}
+#msg{font-size:17px;min-height:4.35em;color:#ebf5ee}
+.commands,nav{display:grid;gap:7px;grid-template-columns:1fr 1.4fr 1.1fr}
+nav{grid-template-columns:1fr 1.3fr 1.55fr}
+nav button,.commands button{padding:5px 3px;font-size:clamp(13px,1.2vw,16px)}
+#hint,.primary{background:var(--gold);border-color:transparent;color:#122f39}
+#hint:enabled:hover,.primary:enabled:hover{background:#ffde9c}
+nav button{color:var(--bright);background:#103543}
+#sync{color:var(--muted);font-size:12px;display:block;text-align:center}
+dialog{border:1px solid #417581;background:#0d3342;color:var(--text);border-radius:22px;padding:23px;width:min(94%,495px);max-height:90dvh;overscroll-behavior:contain;box-shadow:0 20px 55px #001b26aa}
+dialog::backdrop{background:#021b27c9}
+#body{display:grid;gap:15px;margin-top:18px}
+#body a{color:var(--bright)}
+#body ul{margin:0;padding-left:20px}li+li{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.grid button{padding:4px 0;font-variant-numeric:tabular-nums;position:relative}
+.grid .solved{background:#16605a;color:#b9ffe6}
+.grid .solved:after{position:absolute;content:"✓";right:2px;top:0;font-size:10px}
+.grid .current{border:2px solid var(--gold)}
+b{color:var(--gold)}.fine{color:var(--muted);font-size:14px}
+#buy img{vertical-align:middle;width:21px;height:21px}
+@media(min-aspect-ratio:11/10) and (max-height:690px){.mark{display:none}#log{gap:10px;padding:15px}}
+@media(min-aspect-ratio:11/10) and (max-width:950px){main{grid-template-columns:1fr 310px}#log{padding:14px}#msg{font-size:15px}}
+@media(min-aspect-ratio:11/10) and (max-height:440px){main{grid-template-columns:1fr min(49%,420px)}#log{gap:5px;padding:8px}h1{font-size:22px}.tag,.stamp{display:none}#sync{font-size:11px}#where{font-size:14px}#msg{font-size:14px;min-height:4em}button{min-height:36px}.progress{margin:2px 0 7px}}
+@media(max-aspect-ratio:11/10){
+ main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+ #log{padding:11px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom));gap:9px}
+ header{display:flex;align-items:center;justify-content:center;gap:11px}
+ .mark{margin:0;width:80px;border-radius:6px}.tag{display:none}
+ h1{font-size:24px;margin:0}
+ .stamp{font-size:9px;bottom:13px;left:19px}
+ #log>*{width:min(100%,570px);align-self:center}
+ #msg{font-size:15px;min-height:4.2em}
+ .progress{margin:0 0 8px}
+ #where{font-size:15px}nav button,.commands button{font-size:14px}
+}
+@media(max-aspect-ratio:11/10) and (max-height:730px){
+ header,.stamp{display:none}#log{gap:6px;padding:7px 10px}
+ #msg{font-size:14px;min-height:4.15em}
+ #sync{font-size:11px}.progress{margin-bottom:5px}
+}
+@media(max-width:345px){nav button,.commands button{font-size:12px}dialog{padding:14px}h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<main>
+<section id="sea" aria-label="Карта островов">
+<div id="compass" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor"/><circle cx="50" cy="50" r="30" stroke-dasharray="1 4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 5L56 44 90 50 56 56 50 95 44 56 10 50 44 44Z" fill="currentColor"/><path fill="#133d49" d="M50 13V50L55 45Z"/></svg></div>
+<div id="chart"><svg id="routes" role="presentation"></svg><div id="islands"></div></div>
+<div class="stamp" id="stamp"></div>
+</section>
+<section id="log">
+<header><div class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 154" aria-hidden="true">
+<defs>
+ <linearGradient id="day" x2="0" y2="1"><stop stop-color="#307780"/><stop offset="1" stop-color="#f6cf98"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe7a2"/><stop offset="1" stop-color="#ff8d62"/></linearGradient>
+ <pattern id="rays" width="32" height="4" patternUnits="userSpaceOnUse"><path d="M1 1h20" stroke="#f8d99b" opacity=".27"/></pattern>
+</defs>
+<path fill="url(#day)" d="M0 0H400V154H0Z"/>
+<circle fill="url(#sun)" cx="245" cy="85" r="68"/>
+<path d="M0 80L25 62 46 64 92 87 128 71 142 73 200 102H0M320 95L350 83 384 56 400 55V103Z" fill="#487d7d"/>
+<path d="M0 94H400V154H0Z" fill="#186071"/>
+<path d="M0 94H400V154H0Z" fill="url(#rays)"/>
+<path d="M207 97h72m-70 5h52m-61 4h57m-29 6h39m-45 5h77m-65 6h25m-32 9h54" stroke="#f6cc83" stroke-width="2"/>
+<path d="M0 115L49 113 66 98 105 94 119 77 135 75 145 86 164 88 181 111 198 115 209 123 155 120 124 128 0 134M300 126L326 114 343 116 371 99 400 92V154H225Z" fill="#113947"/>
+<path d="M113 84L120 28H136L144 84Z" fill="#fff1ce"/>
+<path d="M116 57L139 48 141 64 115 73ZM120 33L137 29 137 37 119 45Z" fill="#d25741"/>
+<path fill="#0d3243" d="M115 29V26H118V14L128 6 138 14V26H141V29ZM125 84V72H131V84ZM127 1H129V8H127Z"/>
+<path fill="#ffdf93" d="M121 16H135V25H121Z"/>
+<path fill="#fff3bd" opacity=".43" d="M135 18L397 0V44L135 23Z"/>
+<path d="M55 29q8 -1 12 5q5 -6 14 -6M289 57q6 -1 10 4q4 -6 13 -6M312 47q4 0 7 3q3 -4 9 -4" stroke="#113947" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path fill="#0b2c39" d="M0 129L80 119 148 135 242 132 325 123 400 138V154H0Z"/>
+<path d="M0 147q25 -12 50 -6t50 0t50 0t50 1t50 0t50 0t50 -1t50 -3" stroke="#23606d" fill="none" stroke-width="2"/>
+</svg>
+</div>
+<div class="tag">СЕВЕРНЫЙ АТЛАС</div><h1>Маяки и мосты</h1>
+</header>
+<div id="sheet">
+<div class="line"><span id="where"></span><button id="rules" title="Как играть">Правила</button></div>
+<div class="progress"><span id="bar"></span></div>
+<div id="msg" role="status" aria-live="polite">Соедините все острова мостами.</div>
+</div>
+<div class="commands">
+<button id="undo">↶ Ход</button><button id="hint">Подсказка</button><button id="reset">Сначала</button>
+</div>
+<nav><button id="maps">Атлас</button><button id="today">Карта дня</button><button id="more">Экспедиция</button></nav>
+<small id="sync" role="status"></small>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="heading">
+<div class="line"><h2 id="heading"></h2><button id="close" aria-label="Закрыть">✕</button></div><div id="body"></div>
+</dialog>
+<noscript>Включите JavaScript, чтобы соединять острова.</noscript>
+<script type="module">const data={"free":[{"p":[[0,0,1],[2,0,2],[2,2,2],[0,2,1]]},{"p":[[0,0,3],[2,0,2],[0,2,2],[2,2,1]],"marks":{"1":1}},{"p":[[0,0,2],[2,0,3],[0,2,1],[2,2,2]],"marks":{"0":2}},{"p":[[0,0,2],[3,0,3],[0,1,1],[3,2,3],[1,3,1],[3,3,2]],"marks":{"0":1,"2":2}},{"p":[[1,0,2],[2,0,2],[0,1,1],[2,1,2],[0,2,3],[1,2,3],[2,3,1]],"marks":{}},{"p":[[0,0,2],[1,0,2],[0,1,1],[1,2,5],[3,2,2],[0,3,2],[1,3,6],[3,3,2]],"marks":{"2":1}},{"p":[[1,0,2],[3,0,1],[0,1,4],[1,1,5],[2,1,2],[0,3,2]],"marks":{"3":2}},{"p":[[0,0,2],[2,0,1],[3,1,1],[0,2,3],[3,2,2],[0,3,4],[3,3,3]],"marks":{"0":1,"6":2}},{"p":[[0,0,1],[0,1,5],[1,1,3],[2,1,5],[3,1,2],[0,2,3],[2,2,5],[2,3,2]],"marks":{}},{"p":[[0,0,3],[1,0,5],[2,0,3],[4,0,4],[1,1,3],[4,1,4],[0,2,3],[0,3,3],[3,3,1],[4,3,1]],"marks":{"1":1}},{"p":[[4,0,1],[1,1,1],[3,1,2],[0,2,1],[3,2,5],[4,2,5],[1,3,2],[3,3,5],[4,3,3],[2,4,1],[3,4,2]],"marks":{"8":2}},{"p":[[0,0,3],[2,0,3],[4,0,1],[4,1,2],[3,2,2],[4,2,4],[0,3,3],[3,3,3],[0,4,1],[1,4,1],[3,4,4],[4,4,3]],"marks":{"0":2,"12":1}},{"p":[[0,0,1],[0,1,2],[3,1,5],[4,1,3],[1,2,3],[2,2,3],[3,2,3],[1,4,1],[4,4,1]],"marks":{}},{"p":[[4,0,1],[1,2,2],[2,2,3],[0,3,4],[2,3,6],[4,3,2],[0,4,4],[1,4,2],[2,4,3],[4,4,1]],"marks":{"11":1}},{"p":[[0,0,2],[1,0,6],[2,0,3],[0,2,2],[1,2,3],[2,2,4],[3,2,1],[0,3,5],[2,3,4],[0,4,3],[1,4,1]],"marks":{"3":2}},{"p":[[0,0,3],[2,0,4],[3,0,4],[4,0,2],[0,1,4],[0,2,2],[1,2,1],[2,2,3],[3,2,3],[2,3,1],[3,4,3],[4,4,4]],"marks":{"0":1,"5":2,"12":1}},{"p":[[0,0,3],[2,0,3],[4,0,1],[0,1,4],[1,1,1],[2,2,2],[4,2,1],[0,3,2],[2,3,1]],"marks":{}},{"p":[[0,0,4],[1,0,2],[0,1,6],[2,1,2],[4,1,2],[0,2,4],[1,2,4],[2,2,3],[4,2,4],[4,3,1]],"marks":{"10":1}},{"p":[[0,0,4],[1,0,4],[2,0,2],[3,0,2],[0,1,3],[3,1,1],[0,2,3],[0,3,2],[1,3,2],[1,4,3],[4,4,2]],"marks":{"11":2}},{"p":[[1,0,1],[3,0,1],[1,1,3],[2,1,3],[3,1,4],[4,1,2],[2,2,2],[4,2,3],[3,3,1],[1,4,3],[3,4,4],[4,4,3]],"marks":{"4":2,"13":1}},{"p":[[1,0,2],[4,0,1],[1,1,2],[2,1,3],[0,2,2],[2,2,5],[3,2,1],[2,3,2],[3,3,2]],"marks":{}},{"p":[[4,0,2],[0,1,1],[4,1,5],[1,2,2],[2,2,2],[2,3,3],[4,3,4],[1,4,3],[2,4,4],[3,4,2]],"marks":{"4":1}},{"p":[[0,0,3],[2,0,5],[4,0,2],[1,1,2],[3,1,1],[0,2,2],[1,2,4],[2,2,5],[3,2,2],[2,3,1],[0,4,1]],"marks":{"2":2}},{"p":[[0,0,2],[2,0,3],[4,0,2],[0,1,3],[1,1,3],[2,1,1],[3,2,1],[0,3,1],[4,3,1],[0,4,1],[1,4,5],[3,4,3]],"marks":{"0":1,"2":1,"13":2}}],"daily":[{"p":[[0,0,1],[1,0,4],[3,0,4],[2,1,2],[3,1,4],[5,1,3],[4,3,1],[1,4,2],[2,4,3],[5,4,2],[3,5,2],[4,5,2]],"marks":{}},{"p":[[0,0,3],[4,0,2],[0,1,3],[4,1,3],[3,2,1],[4,2,3],[5,2,4],[2,3,2],[3,3,4],[5,3,4],[2,4,1],[5,4,1],[3,5,1]],"marks":{"0":1,"11":1}},{"p":[[2,0,1],[4,0,3],[5,0,3],[1,1,3],[3,1,5],[4,1,3],[4,2,1],[0,3,3],[1,3,3],[5,3,2],[0,5,4],[1,5,4],[3,5,5],[5,5,2]],"marks":{"5":2,"10":2}},{"p":[[3,0,2],[4,0,4],[5,0,2],[0,1,1],[1,1,3],[5,1,3],[2,2,2],[3,2,3],[4,2,6],[1,4,4],[2,4,7],[4,4,4],[2,5,2],[4,5,2],[5,5,3]],"marks":{"10":2,"12":2,"14":1}},{"p":[[0,1,2],[1,1,3],[2,1,2],[3,1,1],[0,2,3],[3,2,5],[1,3,1],[1,4,4],[3,4,4],[5,4,2],[1,5,3],[5,5,2]],"marks":{}},{"p":[[0,0,2],[4,0,5],[5,0,2],[0,1,3],[1,1,3],[1,2,3],[4,2,4],[5,2,1],[0,3,3],[2,4,2],[3,4,3],[0,5,3],[3,5,2]],"marks":{"0":1}},{"p":[[1,0,2],[4,0,3],[5,0,3],[1,1,3],[2,1,3],[3,1,2],[3,2,1],[0,3,3],[1,3,3],[5,3,1],[2,4,4],[3,4,2],[0,5,3],[2,5,3]],"marks":{"15":2}},{"p":[[0,0,2],[1,0,2],[2,0,2],[4,0,1],[0,1,2],[0,2,3],[2,2,4],[4,2,4],[3,3,3],[4,3,3],[0,4,4],[1,4,3],[2,4,2],[1,5,1],[3,5,2]],"marks":{"5":1,"14":2}},{"p":[[1,0,3],[2,0,2],[4,0,3],[1,1,5],[2,1,3],[4,1,4],[5,2,2],[3,4,1],[4,4,4],[5,4,4],[0,5,1],[1,5,2]],"marks":{}},{"p":[[0,1,2],[3,1,4],[4,1,4],[5,1,3],[0,2,4],[3,2,4],[1,3,2],[1,4,4],[4,4,4],[5,4,3],[0,5,2],[1,5,3],[2,5,1]],"marks":{"6":1}},{"p":[[0,0,2],[5,0,2],[1,1,1],[3,1,3],[2,2,3],[3,2,7],[4,2,2],[5,2,2],[0,4,4],[2,4,4],[3,4,4],[5,4,2],[0,5,3],[3,5,1]],"marks":{"8":2}},{"p":[[1,0,2],[4,0,5],[5,0,3],[3,1,2],[4,1,5],[1,2,3],[3,3,2],[4,3,5],[5,3,4],[1,4,4],[2,4,4],[4,4,2],[2,5,4],[4,5,4],[5,5,3]],"marks":{"4":1,"7":1,"8":2,"17":2}},{"p":[[3,0,2],[4,0,3],[0,1,1],[1,1,2],[1,2,2],[3,2,4],[3,3,4],[0,4,1],[3,4,3],[0,5,1],[1,5,2],[4,5,3]],"marks":{}},{"p":[[0,0,2],[1,0,2],[0,1,3],[0,2,4],[1,2,5],[2,2,3],[3,2,3],[1,3,1],[4,4,1],[0,5,1],[3,5,3],[4,5,3],[5,5,1]],"marks":{"2":1,"9":1}},{"p":[[3,0,1],[5,0,2],[1,1,1],[0,2,1],[2,2,2],[5,2,3],[1,3,3],[2,3,4],[5,4,2],[0,5,3],[1,5,4],[2,5,4],[4,5,2],[5,5,2]],"marks":{"10":2}},{"p":[[0,0,2],[1,0,4],[2,0,1],[1,1,2],[3,1,3],[0,2,1],[3,2,6],[4,2,3],[1,3,1],[1,4,3],[2,4,1],[3,4,3],[4,4,2],[1,5,3],[3,5,3]],"marks":{"11":1,"18":2}},{"p":[[0,0,2],[4,0,4],[5,0,1],[2,1,1],[4,2,5],[5,2,4],[1,3,4],[2,3,5],[4,3,3],[5,3,1],[1,5,4],[3,5,2]],"marks":{}},{"p":[[0,0,2],[5,0,3],[3,1,1],[5,1,4],[1,2,1],[1,3,4],[2,3,3],[4,3,3],[4,4,2],[5,4,4],[1,5,3],[3,5,3],[5,5,3]],"marks":{"12":1}},{"p":[[0,0,4],[4,0,4],[5,0,3],[1,1,2],[3,1,1],[0,3,3],[1,3,2],[5,3,2],[0,4,2],[3,4,4],[5,4,3],[2,5,2],[3,5,4],[5,5,2]],"marks":{"1":2,"12":2}},{"p":[[0,0,1],[2,0,4],[3,0,2],[0,1,1],[2,1,3],[0,2,3],[3,2,2],[1,3,1],[2,3,3],[5,3,3],[2,4,1],[5,4,3],[0,5,3],[4,5,2],[5,5,2]],"marks":{"4":1,"11":2,"16":1}},{"p":[[1,0,2],[2,0,1],[1,1,2],[4,1,2],[0,2,2],[4,2,3],[0,4,2],[2,4,2],[3,4,2],[4,4,3],[2,5,2],[5,5,1]],"marks":{}},{"p":[[0,0,3],[1,0,4],[4,0,4],[5,0,2],[2,1,3],[3,1,3],[1,2,1],[4,3,3],[5,4,1],[0,5,3],[2,5,3],[3,5,3],[4,5,3]],"marks":{"5":1,"9":1}},{"p":[[0,0,2],[2,0,3],[1,2,1],[2,2,4],[3,2,1],[2,3,3],[5,3,2],[0,4,2],[2,4,7],[4,4,2],[0,5,1],[2,5,3],[4,5,1],[5,5,2]],"marks":{"2":2}},{"p":[[0,0,1],[3,0,3],[4,0,1],[0,1,2],[2,1,1],[5,1,2],[0,2,2],[1,2,3],[3,2,4],[5,2,4],[1,3,1],[4,4,4],[5,4,4],[3,5,3],[4,5,3]],"marks":{"5":1,"13":1,"14":2}},{"p":[[2,0,2],[3,0,1],[5,1,1],[2,2,3],[4,3,2],[2,4,3],[3,4,7],[4,4,5],[2,5,2],[3,5,4],[4,5,2],[5,5,2]],"marks":{}},{"p":[[3,0,2],[4,0,3],[4,1,2],[1,2,1],[5,2,2],[1,3,3],[3,3,5],[5,3,3],[4,4,1],[5,4,3],[1,5,1],[3,5,3],[5,5,3]],"marks":{"10":1}},{"p":[[0,0,3],[1,0,4],[5,0,3],[0,1,3],[5,1,2],[0,2,3],[1,2,4],[3,2,2],[0,3,1],[2,3,2],[3,3,2],[2,4,1],[0,5,1],[1,5,3]],"marks":{"2":2}},{"p":[[0,0,3],[2,0,3],[5,0,3],[1,1,1],[3,1,2],[2,2,1],[4,2,3],[5,2,4],[0,3,4],[2,3,3],[4,3,3],[4,4,2],[0,5,2],[3,5,4],[5,5,2]],"marks":{"0":2,"1":1,"2":1,"12":2}},{"p":[[2,0,2],[4,0,1],[0,1,2],[2,1,2],[0,2,2],[0,3,3],[3,3,3],[0,4,3],[2,4,2],[5,4,1],[3,5,3],[5,5,2]],"marks":{}},{"p":[[1,0,3],[2,0,3],[3,0,5],[4,0,4],[5,0,2],[0,1,1],[3,2,2],[2,3,1],[4,3,3],[0,5,2],[1,5,4],[2,5,3],[4,5,3]],"marks":{"11":1}},{"p":[[1,0,4],[2,0,5],[3,0,3],[2,1,2],[1,2,3],[1,3,1],[3,3,5],[4,3,3],[0,4,3],[1,4,5],[3,4,3],[0,5,2],[1,5,3],[4,5,2]],"marks":{"4":2,"10":2}},{"p":[[1,0,4],[2,0,3],[5,0,3],[3,1,2],[5,1,3],[0,3,1],[3,3,3],[0,4,5],[1,4,4],[3,4,4],[5,4,2],[0,5,3],[2,5,2],[3,5,4],[5,5,3]],"marks":{"14":1,"19":2}},{"p":[[0,0,3],[5,0,2],[0,1,4],[1,1,3],[1,2,3],[2,2,4],[4,3,2],[5,3,3],[1,4,3],[2,4,4],[5,4,1],[1,5,2]],"marks":{}},{"p":[[2,0,2],[4,0,1],[1,1,3],[2,1,7],[3,1,5],[4,1,4],[0,3,3],[1,3,3],[1,4,1],[2,4,2],[3,4,2],[4,4,1],[0,5,2]],"marks":{"4":1,"6":1}},{"p":[[0,0,2],[1,0,2],[2,0,2],[0,1,3],[2,1,3],[4,1,3],[5,1,1],[2,2,2],[1,3,3],[2,3,4],[3,3,4],[4,3,3],[0,5,3],[1,5,3]],"marks":{"6":2}},{"p":[[0,0,3],[2,0,4],[3,0,1],[2,1,3],[4,1,3],[1,3,2],[4,3,4],[5,3,2],[0,4,2],[1,4,4],[2,4,6],[3,4,2],[1,5,2],[2,5,4],[5,5,2]],"marks":{"0":2,"11":1}},{"p":[[0,0,1],[1,0,3],[2,0,3],[3,0,2],[0,2,1],[0,4,3],[3,4,7],[5,4,2],[1,5,1],[2,5,2],[3,5,4],[4,5,1]],"marks":{}},{"p":[[2,0,3],[3,0,3],[4,0,2],[0,2,3],[1,2,1],[2,3,3],[3,3,2],[4,3,5],[5,3,4],[0,4,3],[2,4,3],[1,5,1],[5,5,3]],"marks":{"4":1}},{"p":[[1,0,4],[2,0,3],[0,1,1],[1,1,5],[2,1,5],[4,1,5],[5,1,3],[3,2,1],[4,2,3],[2,3,1],[1,4,2],[4,4,2],[4,5,2],[5,5,3]],"marks":{"10":2}},{"p":[[0,0,2],[1,0,3],[3,0,1],[5,1,2],[3,2,4],[5,2,5],[3,3,5],[4,3,4],[0,4,1],[1,4,4],[5,4,1],[1,5,3],[3,5,5],[4,5,5],[5,5,1]],"marks":{"3":1,"6":2,"8":1}},{"p":[[3,0,2],[4,0,5],[5,0,2],[4,1,3],[0,2,3],[4,2,4],[1,3,3],[4,3,4],[1,4,1],[5,4,1],[0,5,4],[5,5,2]],"marks":{}},{"p":[[0,0,4],[1,0,3],[2,1,3],[5,1,2],[2,2,4],[5,2,1],[2,3,4],[0,4,2],[1,4,2],[1,5,2],[2,5,5],[3,5,4],[4,5,2]],"marks":{"3":1}},{"p":[[0,0,1],[0,1,3],[2,1,3],[4,1,2],[2,2,2],[2,3,3],[3,3,4],[4,3,4],[0,4,2],[1,4,3],[3,4,2],[4,4,2],[3,5,1],[4,5,2]],"marks":{"5":2}},{"p":[[0,0,4],[1,0,4],[4,0,1],[5,0,1],[0,1,4],[4,1,2],[5,1,3],[1,2,5],[3,2,3],[0,3,2],[3,3,3],[5,3,4],[3,4,2],[5,4,3],[1,5,1]],"marks":{"8":2,"15":1}},{"p":[[2,0,4],[4,0,4],[5,0,2],[1,1,1],[2,1,4],[4,1,3],[4,3,4],[2,4,2],[3,4,4],[4,4,6],[0,5,1],[4,5,3]],"marks":{}},{"p":[[3,0,1],[4,0,3],[2,1,4],[3,1,4],[4,1,4],[5,1,2],[3,2,1],[0,3,1],[2,3,4],[0,4,2],[2,4,4],[2,5,3],[5,5,3]],"marks":{"12":1}},{"p":[[0,0,1],[1,0,2],[2,0,3],[2,1,3],[2,2,2],[3,2,2],[1,3,3],[3,3,5],[4,3,1],[1,4,1],[3,4,3],[0,5,2],[1,5,2],[3,5,2]],"marks":{"8":2}},{"p":[[4,0,2],[0,1,3],[1,1,4],[2,1,3],[4,1,5],[0,3,4],[1,3,4],[3,3,1],[0,4,2],[4,4,2],[5,4,2],[0,5,2],[1,5,4],[2,5,1],[5,5,1]],"marks":{"2":1,"4":1,"5":2}},{"p":[[0,0,3],[1,0,3],[4,0,1],[2,1,2],[5,1,3],[1,2,2],[2,3,1],[4,3,3],[5,3,4],[1,4,2],[5,4,2],[0,5,2]],"marks":{}},{"p":[[0,0,1],[1,1,4],[3,1,3],[4,2,1],[3,3,3],[4,3,4],[0,4,2],[1,4,5],[2,4,2],[1,5,1],[2,5,1],[3,5,2],[4,5,3]],"marks":{"0":1,"7":1}},{"p":[[1,0,3],[5,0,2],[0,1,2],[1,1,7],[2,1,2],[3,1,3],[5,1,3],[3,2,1],[1,3,3],[1,4,4],[4,4,5],[5,4,2],[1,5,2],[4,5,3]],"marks":{"11":2,"15":2}},{"p":[[0,0,2],[1,0,1],[2,0,3],[5,0,3],[0,1,3],[2,1,4],[4,1,2],[5,1,3],[2,3,2],[5,3,2],[0,5,3],[1,5,2],[2,5,3],[3,5,3],[4,5,2]],"marks":{"4":1,"8":2}},{"p":[[0,0,4],[1,0,2],[0,1,5],[2,1,4],[3,1,2],[1,2,1],[2,2,4],[5,2,1],[0,3,2],[1,4,1],[1,5,3],[2,5,3]],"marks":{}},{"p":[[1,0,3],[2,0,3],[5,1,2],[0,2,2],[1,2,2],[2,2,1],[0,3,3],[2,3,4],[3,3,5],[5,3,6],[5,4,2],[2,5,1],[3,5,2]],"marks":{"1":1,"12":1}},{"p":[[0,0,1],[2,0,2],[3,0,2],[5,0,2],[5,1,2],[0,2,4],[2,2,5],[3,2,3],[0,3,4],[5,3,4],[1,4,4],[5,4,5],[1,5,3],[5,5,3]],"marks":{"8":2}},{"p":[[1,0,2],[2,0,2],[4,0,2],[5,0,1],[2,1,4],[3,1,4],[4,1,3],[1,2,1],[3,2,2],[2,3,2],[0,4,1],[2,4,4],[3,4,3],[2,5,2],[4,5,1]],"marks":{"1":1,"12":2,"14":1}},{"p":[[0,0,4],[2,0,4],[3,0,3],[4,0,5],[5,0,3],[4,3,4],[3,4,1],[5,4,3],[0,5,3],[3,5,3],[4,5,3],[5,5,2]],"marks":{}},{"p":[[0,0,2],[1,1,2],[2,1,3],[1,3,3],[2,3,6],[4,3,2],[1,4,2],[3,4,2],[4,4,1],[0,5,4],[2,5,5],[3,5,3],[5,5,1]],"marks":{"3":1}},{"p":[[0,0,2],[1,0,4],[2,0,4],[4,0,2],[2,1,2],[5,1,1],[4,2,1],[0,3,1],[1,3,5],[4,3,3],[2,4,1],[1,5,2],[2,5,4],[3,5,2]],"marks":{"3":2}},{"p":[[0,0,1],[2,0,2],[4,0,4],[0,1,3],[1,1,1],[3,1,3],[4,1,3],[3,2,4],[5,2,1],[0,3,4],[3,3,4],[4,3,1],[0,5,3],[1,5,3],[3,5,1]],"marks":{"5":2,"6":1}},{"p":[[1,0,1],[3,2,3],[5,2,1],[0,3,1],[1,3,3],[2,3,4],[3,3,5],[0,4,2],[2,4,5],[3,4,6],[5,4,2],[2,5,1]],"marks":{}},{"p":[[5,0,1],[3,1,1],[5,1,3],[0,2,2],[3,2,4],[4,2,4],[5,2,4],[1,3,2],[2,3,1],[5,4,2],[1,5,3],[2,5,4],[4,5,3]],"marks":{"1":1,"10":1}}]},mode="demo",helpText="<p class=\"fine\">Прогресс хранится в браузере. Его удаление сбросит карты. Игра не запрашивает контакты и не отправляет ваши ходы в сеть.</p><p class=\"fine\"><a href=\"https://github.com/pelfegor/north-strait/issues\" target=\"_blank\" rel=\"noopener noreferrer\">Сообщить об ошибке</a> · укажите номер карты без персональных данных.</p>",demoNote="<p class=\"fine\">Планируемая цена — 149 ₽ один раз за 144 карты. Продажи закрыты. <a href=\"https://github.com/pelfegor/north-strait#expedition\" target=\"_blank\" rel=\"noopener noreferrer\">О картах и планах</a></p>";
+function chart(level) {
+  const {p, marks={}}=level, inc=p.map(()=>[]), e=[];
+  p.forEach(([x,y],i)=>{
+    for (const vertical of [false,true]) {
+      let b=-1, dist=Infinity;
+      p.forEach(([u,v],j)=>{
+        const d=vertical?v-y:u-x;
+        if((vertical?x===u:y===v)&&d>0&&d<dist){b=j;dist=d}
+      });
+      if(b<0)continue;
+      const id=e.length;
+      inc[i].push(id); inc[b].push(id);
+      e.push({a:i,b,vertical,dist,cross:[],mark:marks[id]||0});
+    }
+  });
+  e.forEach((h,i)=>{if(!h.vertical)e.forEach((v,j)=>{
+    if(v.vertical&&p[h.a][0]<p[v.a][0]&&p[v.a][0]<p[h.b][0]&&
+       p[v.a][1]<p[h.a][1]&&p[h.a][1]<p[v.b][1]){
+      h.cross.push(j);v.cross.push(i)
+    }
+  })});
+  return {p,inc,e};
+}
+const sums=(c,v)=>c.inc.map(indices=>indices.reduce((s,k)=>s+v[k],0));
+function connected(c,v){
+  const seen=new Set([0]);
+  for(const k of seen)for(const i of c.inc[k])if(v[i]){seen.add(c.e[i].a);seen.add(c.e[i].b)}
+  return seen.size===c.p.length;
+}
+function valid(c,v){
+  return Array.isArray(v)&&c.e.length===v.length&&c.e.every(({cross,mark},i)=>
+    [0,1,2].includes(v[i])&&(!v[i]||((!mark||mark===v[i])&&cross.every(j=>!v[j]))));
+}
+function won(c,v){
+  return valid(c,v)&&sums(c,v).every((s,i)=>s===c.p[i][2])&&connected(c,v);
+}
+// Enumerate only to the requested limit. Bit n represents the possibility of n spans.
+function solve(c,limit=2,base=[]){
+  const lo=[99,0,1,0,2,0,1,0],hi=[-1,0,1,1,2,2,2,2],out=[];
+  let nodes=0;
+  function walk(m){
+    nodes++;
+    let changed=true;
+    while(changed){
+      changed=false;
+      for(let i=0;i<m.length;i++){
+        if(!m[i])return;
+        if(!(m[i]&1))for(const j of c.e[i].cross){
+          if(!(m[j]&1))return;
+          if(m[j]!==1){m[j]=1;changed=true}
+        }
+      }
+      for(let i=0;i<c.p.length;i++){
+        const edges=c.inc[i],goal=c.p[i][2];
+        let min=0,max=0;
+        for(const j of edges){min+=lo[m[j]];max+=hi[m[j]]}
+        if(min>goal||max<goal)return;
+        for(const j of edges){
+          const a=goal-max+hi[m[j]],b=goal-min+lo[m[j]];
+          let mask=m[j];
+          if(a>0)mask&=6;if(a>1)mask&=4;
+          if(b<2)mask&=3;if(b<1)mask&=1;
+          if(!mask)return;
+          if(mask!==m[j]){m[j]=mask;changed=true}
+        }
+      }
+    }
+    if(!connected(c,m.map(x=>hi[x])))return;
+    let k=m.findIndex(x=>x===3||x===5||x===6);
+    if(k<0)k=m.indexOf(7);
+    if(k<0){out.push(m.map(x=>lo[x]));return}
+    for(let n=0;n<=2;n++)if(m[k]&(1<<n)){
+      const alt=m.slice();alt[k]=1<<n;walk(alt);if(out.length>=limit)return;
+    }
+  }
+  walk(c.e.map(({mark},i)=>([7,3,5][mark])&[7,6,4][base[i]||0]));
+  return {out,nodes};
+}
+
+
+const $=id=>document.getElementById(id);
+const dailyIndex=()=>Math.floor((Date.now()+10800000)/86400000)%data.daily.length;
+const fmt=n=>String(n).padStart(2,'0');
+const label=(g,k)=>g==='daily'?'Карта дня':g==='more'?'Экспедиция · '+fmt(k+1):'Карта '+fmt(k+1)+' / 24';
+let c,v,historyStack=[],group='free',index=0,chosen=-1,highlight=-1,unlocked=mode==='full';
+let sdk=null,player=null,paused=false,playing=false,changes=0,cloudBusy=false,localOK=true;
+let state={maps:{},last:'free0',ts:0},key='nstrait-v1-'+mode;
+const diag=code=>{try{localStorage.setItem(key+'-event',JSON.stringify({code,at:Date.now()}))}catch{}};
+const limitTime=(p,t=6500)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('timeout')),t);
+  Promise.resolve(p).then(x=>{clearTimeout(timer);resolve(x)},e=>{clearTimeout(timer);reject(e)});
+});
+const keyOf=()=>group+index;
+function merge(s){
+  if(!s||!Number.isFinite(s.ts)||!s.maps)return;
+  for(const [g,ls] of Object.entries(data))ls.forEach((l,i)=>{
+    const id=g+i,t=s.maps[id],prev=state.maps[id];
+    if(!t||!Number.isFinite(t.ts)||!valid(chart(l),t.v))return;
+    const newer=(!prev||t.ts>prev.ts)?t:prev;
+    state.maps[id]={v:newer.v,ts:newer.ts,done:!!(prev?.done||t.done)};
+  });
+  if(s.ts>=state.ts&&state.maps[s.last]){state.last=s.last;state.ts=s.ts}
+}
+function cache(){
+  try{localStorage.setItem(key,JSON.stringify(state));localOK=true}catch{localOK=false}
+  syncText();
+}
+function syncText(){
+  $('sync').textContent=(!localOK?'Память браузера недоступна. ':'')+
+    (mode!=='ya'?(localOK?'Прогресс на этом устройстве':'Ходы до закрытия окна'):
+    !player?'Облако недоступно · обновите страницу':changes?'Ожидает синхронизации':
+    player.isAuthorized()?'Сохранено в Яндекс ID':'Гостевая игра · вход в Экспедиции');
+}
+async function flush(){
+  if(!player||cloudBusy||!changes)return;
+  cloudBusy=true;
+  const rev=changes;
+  try{
+    await limitTime(player.setData({strait:structuredClone(state)},true));
+    if(changes===rev)changes=0;
+  }catch{diag('cloud-write')}
+  cloudBusy=false;syncText();
+}
+function save(){
+  const id=keyOf(),now=Date.now();
+  state.ts=now;state.last=id;
+  state.maps[id]={ts:now,v:v.slice(),done:!!(state.maps[id]?.done||won(c,v))};
+  if(player)changes++;
+  cache();
+}
+function playStatus(){
+  const active=!paused&&!document.hidden&&!$('modal').open;
+  if(active!==playing){
+    playing=active;
+    try{sdk?.features?.GameplayAPI?.[active?'start':'stop']()}catch{diag('gameplay')}
+  }
+}
+function setPaused(value){paused=value;playStatus()}
+for(const type of ['click','keydown','pointerdown','touchstart','cancel']){
+  document.addEventListener(type,e=>{if(paused){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+}
+function close(){if($('modal').open)$('modal').close();playStatus()}
+function box(title,html){
+  $('heading').textContent=title;$('body').innerHTML=html;
+  if(!$('modal').open)$('modal').showModal();
+  $('modal').scrollTop=0;playStatus();
+}
+$('close').onclick=close;$('modal').onclose=playStatus;
+document.addEventListener('visibilitychange',()=>{playStatus();if(document.hidden)flush()});
+window.addEventListener('pagehide',flush);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function how(){
+  box('Как играть',`<ul>
+    <li>Соедините все острова в одну сеть. Число на острове задаёт, сколько мостов к нему подходит. Мятный цвет означает точное число, коралловый — лишние мосты.</li>
+    <li>Нажмите два соседних острова на одной прямой. Нажмите эту же пару ещё раз для двойного моста и в третий раз, чтобы убрать мосты. Можно нажимать прямо на пролив.</li>
+    <li>Мосты идут по горизонтали и вертикали. Нельзя пересекать мост или перепрыгивать через остров.</li>
+    <li><b>Буй 1</b> разрешает только один мост, <b>буй 2</b> — только двойной. Любой пролив можно оставить пустым.</li>
+    </ul>
+    <p class="fine">Клавиатура — Tab и Enter для выбора, Esc для отмены. «↶ Ход» возвращает предыдущий ход на открытой карте. Подсказка отмечает пару, ход остаётся за вами.</p>
+    <p class="fine">Задача дня меняется в полночь по Москве. Через 62 дня цикл повторяется. В атласе галочкой отмечены пройденные карты.</p>
+    <button class="primary" id="go">К карте</button>`+helpText);
+  $('go').onclick=close;
+}
+$('rules').onclick=how;
+function learn(){
+  if(won(c,v))return 'Карта пройдена. Откройте атлас или продолжайте со следующей карты.';
+  if(group==='free'&&index===0){
+    if(!v.some(Boolean))return 'Соедините все острова. Число задаёт, сколько мостов нужно острову. Нажмите 1 и 2 в верхнем ряду.';
+    if(v[0]===1&&!v[2]&&!v[1])return 'Теперь соедините обе двойки справа. Им нужно по два моста в сумме.';
+  }
+  if(group==='free'&&index===1&&v[0]===2)return 'Верхняя двойка готова. В левом проливе через буй 1 разрешён только один мост. Соедините и нижнюю пару.';
+  if(group==='free'&&index===1&&v[0]===1)return 'Повторите ход между верхними островами. К тройке снизу может прийти только один мост.';
+  if(group==='free'&&index===1)return 'Буй 1 допускает один мост или пустой пролив. Соедините верхнюю пару дважды, чтобы построить двойной мост.';
+  if(group==='free'&&index===2&&!v[0])return 'Буй 2 допускает двойной мост или пустой пролив. Здесь один клик по проливу сразу ставит два моста.';
+  return c.e.some(e=>e.mark)?'Число на буе задаёт размер моста. Пролив можно оставить пустым. Соедините все острова в одну сеть.':'Соедините острова в одну сеть. Повторите ход для двойного моста. Третий раз убирает оба.';
+}
+function opened(g='free',k=0){
+  if(!data[g]?.[k]||(g==='more'&&!unlocked))return;
+  close();group=g;index=k;chosen=highlight=-1;historyStack=[];
+  c=chart(data[g][k]);
+  v=state.maps[keyOf()]?.v.slice()||c.e.map(()=>0);
+  $('where').textContent=label(g,k);
+  $('stamp').textContent=(g==='daily'?'D':g==='more'?'E':'N')+' / '+fmt(k+1);
+  const width=Math.max(...c.p.map(p=>p[0])),height=Math.max(...c.p.map(p=>p[1]));
+  const unit=100/(Math.max(width,height)+1.55);
+  const pos=c.p.map(([x,y])=>[50+(x-width/2)*unit,50+(y-height/2)*unit]);
+  const size=Math.min(15.5,unit*.62);
+  const target=Math.min(18,unit*.89);
+  c.pos=pos;c.size=size;
+  $('islands').replaceChildren();
+  c.p.forEach(([x,y,d],i)=>{
+    const b=document.createElement('button');
+    b.className='isle';b.dataset.i=i;const face=document.createElement('span');face.textContent=d;b.appendChild(face);face.style.width=(size/target*100)+'%';
+    b.style.cssText=`left:${pos[i][0]}%;top:${pos[i][1]}%;width:${target}%;font-size:min(${size*.52}cqw,${size*.52}cqh,48px)`;
+    b.onclick=()=>select(i);$('islands').appendChild(b);
+  });
+  draw();if(!state.maps[keyOf()]||state.last!==keyOf())save();
+}
+function draw(note){
+  const t=sums(c,v),f=t.filter((s,i)=>s===c.p[i][2]).length;
+  $('bar').style.width=100*f/c.p.length+'%';
+  $('undo').disabled=!historyStack.length;
+  $('reset').disabled=!v.some(Boolean);
+  $('hint').disabled=won(c,v);
+  $('msg').textContent=note||(
+    t.some((s,i)=>s>c.p[i][2])?'На коралловом острове слишком много мостов. Повторите ход, чтобы очистить пролив.':
+    f===c.p.length&&!connected(c,v)?'Числа совпали, но сеть разделена. Между группами нужен мост.':learn());
+  const islands=$('islands').children;
+  for(let i=0;i<t.length;i++){
+    const [x,y,d]=c.p[i],b=islands[i];
+    b.className='isle'+(chosen===i?' selected':'')+(t[i]===d?' done':t[i]>d?' over':'')+
+      (c.inc[i].includes(highlight)?' highlight':chosen!==i&&c.inc[i].some(k=>c.inc[chosen]?.includes(k))?' choice':'');
+    b.setAttribute('aria-label',`Строка ${y+1}, столбец ${x+1}. Мостов ${t[i]} из ${d}`);
+    b.setAttribute('aria-pressed',String(chosen===i));
+  }
+  let under='',top='';
+  const sw=Math.min(1.25,c.size*.128);
+  c.e.forEach(({a,b,vertical,mark},k)=>{
+    const [x,y]=c.pos[a],[u,w]=c.pos[b],mid=[(x+u)/2,(y+w)/2];
+    const path=off=>vertical?`M${x+off} ${y}V${w}`:`M${x} ${y+off}H${u}`;
+    under+=`<path d="${path(0)}" stroke="${highlight===k?'#ffd079':'#abdddd66'}" stroke-dasharray=".54 1.05" stroke-width="${highlight===k?1.3:.42}"/>`;
+    if(v[k])for(const off of v[k]===2?[-sw,sw]:[0]){
+      top+=`<path d="${path(off)}" stroke="#092e3b" stroke-width="${sw*1.55}"/><path d="${path(off)}" stroke="#ffcd78" stroke-width="${sw}"/>`;
+    }
+    if(mark){
+      const r=Math.min(3.5,c.size*.365);
+      top+=`<g transform="translate(${mid.join(' ')})"><circle r="${r}" fill="${mark===1?'#ad4026':'#2854a2'}" stroke="#fff7de" stroke-width=".32"/><text y="${.55*r}" font-size="${r*1.51}" text-anchor="middle" font-weight="bold" fill="white">${mark}</text></g>`;
+    }
+  });
+  $('routes').setAttribute('viewBox','0 0 100 100');
+  $('routes').innerHTML=under+top+c.e.map(({a,b},k)=>`<path stroke="transparent" stroke-width="5" data-k="${k}" d="M${c.pos[a].join(' ')}L${c.pos[b].join(' ')}"/>`).join('');
+}
+$('routes').onclick=e=>{if(e.target.dataset.k!=null)move(+e.target.dataset.k)};
+function select(i){
+  if(paused)return;
+  if(chosen===i){chosen=-1;draw();return}
+  if(chosen<0){
+    chosen=i;highlight=-1;
+    const d=c.p[i][2],n=sums(c,v)[i];
+    draw(`Мостов ${n} из ${d}. Нажмите соседний остров по горизонтали или вертикали. Для отмены выберите этот же остров.`);return;
+  }
+  const k=c.inc[i].find(j=>c.inc[chosen].includes(j));
+  if(k==null){draw('Выберите ближайший остров в том же ряду или столбце. Соседи обведены пунктиром.');return}
+  move(k);
+}
+function move(k){
+  if(paused)return;
+  chosen=highlight=-1;
+  const {mark,cross}=c.e[k];
+  if(cross.some(j=>v[j]))return draw('Здесь уже проходит мост. Пересекать мосты нельзя.');
+  historyStack.push(v.slice());
+  if(historyStack.length>120)historyStack.shift();
+  v[k]=mark?(v[k]?0:mark):(v[k]+1)%3;
+  save();draw();
+  if(won(c,v))victory();
+}
+function victory(){
+  const hasNext=index+1<data[group].length&&group!=='daily';
+  box('Все острова связаны',`<p>${label(group,index)} пройдена. Мостов в сети — ${v.reduce((a,b)=>a+b,0)}.</p>
+    <button id="next" class="primary">${hasNext?'Следующая карта':'К атласу'}</button>`+
+    (group==='free'&&index>=2?'<button id="discover">Экспедиция · ещё 144 карты</button>':''));
+  $('next').onclick=()=>hasNext?opened(group,index+1):atlas('free');
+  if($('discover'))$('discover').onclick=extra;
+}
+$('undo').onclick=()=>{if(historyStack.length){v=historyStack.pop();chosen=highlight=-1;save();draw()}};
+$('reset').onclick=()=>{
+  if(!v.some(Boolean))return;
+  historyStack.push(v.slice());v.fill(0);chosen=highlight=-1;save();draw('Мосты убраны. «↶ Ход» вернёт прежнее положение.');
+};
+$('hint').onclick=()=>{
+  const answer=solve(c,1).out[0],t=sums(c,v);
+  let k=v.findIndex((x,i)=>x>answer[i]),why='';
+  if(k>=0)why='В этой паре лишний мост. Если его оставить, задача не сойдётся.';
+  else{
+    for(let i=0;i<c.p.length&&k<0;i++){
+      const need=c.p[i][2]-t[i];
+      const ways=c.inc[i].map(j=>{
+        const {a,b,mark,cross}=c.e[j],n=a===i?b:a;
+        if(cross.some(m=>v[m]))return 0;
+        const m=Math.min((mark||2)-v[j],c.p[n][2]-t[n]);
+        return mark===2&&m<2?0:m;
+      });
+      const total=ways.reduce((a,b)=>a+b,0);
+      const j=ways.findIndex((x,h)=>x>0&&total-x<need&&answer[c.inc[i][h]]>v[c.inc[i][h]]);
+      if(j>=0){
+        k=c.inc[i][j];why=`Острову ${c.p[i][2]} нужно ещё ${need}. Остальные направления дадут максимум ${total-ways[j]}.`;
+      }
+    }
+    if(k<0){k=v.findIndex((x,i)=>x!==answer[i]);why='Без следующего моста в этой паре нет решения с единой сетью.'}
+  }
+  if(k<0)return;
+  chosen=-1;highlight=k;
+  draw(why+' '+['Очистите выделенный пролив.','Оставьте один мост.','Поставьте двойной мост.'][answer[k]]);
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){chosen=highlight=-1;draw()}});
+function atlas(g,section=0){
+  const free=g==='free',a=section*48,b=free?24:a+48;
+  box(free?'Атлас':'Экспедиция',`<p>${free?'Первые три карты знакомят с правилами. Выбирайте любую.':['Красные буи · 13–16 островов','Синие буи · 16–19 островов','Два течения · 20–23 острова'][section]}</p>
+    ${free?'':'<div class="line">'+[0,1,2].map(i=>`<button data-part="${i}" ${section===i?'disabled':''}>${i*48+1}–${i*48+48}</button>`).join('')+'</div>'}
+    <div class="grid">${data[g].slice(a,b).map((_,j)=>`<button data-map="${j+a}" class="${state.maps[g+(j+a)]?.done?'solved':''} ${keyOf()===g+(j+a)?'current':''}">${j+a+1}</button>`).join('')}</div>
+    <button id="other">${free?'Экспедиция · 144 карты':'Вернуться в атлас'}</button>`);
+  document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>opened(g,+b.dataset.map));
+  document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>atlas(g,+b.dataset.part));
+  $('other').onclick=()=>free?extra():atlas('free');
+  if(mode==='demo'&&location.protocol==='https:'&&navigator.clipboard){
+    const share=document.createElement('button');
+    share.textContent='Скопировать ссылку на текущую карту';
+    share.onclick=async()=>{
+      const u=new URL(location.href);u.hash=group+'-'+(index+1);u.search='';
+      try{await navigator.clipboard.writeText(u.href);share.textContent='Ссылка скопирована'}
+      catch{share.textContent=u.href;share.style.overflowWrap='anywhere'}
+    };
+    $('body').appendChild(share);
+  }
+}
+$('maps').onclick=()=>atlas('free');
+$('today').onclick=()=>opened('daily',dailyIndex());
+$('more').onclick=()=>extra();
+const offer='<p>Три маршрута по 48 карт. Красные буи разрешают один мост, синие — только двойной. В последнем маршруте оба правила действуют одновременно на полях до 23 островов.</p>';
+function extra(){
+  if(unlocked)return atlas('more',group==='more'?Math.floor(index/48):0);
+  if(mode==='ya')return shop();
+  box('Экспедиция',offer+`<p>Карты 2 и 3 знакомят с обоими типами буёв. Здесь открыты 24 карты и задача дня.</p>
+    <button id="red" class="primary">Попробовать буй 1</button><button id="blue">Попробовать буй 2</button>`+demoNote);
+  $('red').onclick=()=>opened('free',1);$('blue').onclick=()=>opened('free',2);
+}
+async function start(){
+  if(mode==='ya')await connect();
+  const before=JSON.stringify(state);
+  try{merge(JSON.parse(localStorage.getItem(key)))}catch{localOK=false}
+  if(player&&JSON.stringify(state)!==before)changes++;
+  cache();
+  const found=/^(free|more|daily)(\d+)$/.exec(state.last);
+  const link=mode==='demo'&&/^#(free|daily)-(\d{1,2})$/.exec(location.hash);
+  if(link&&data[link[1]][Number(link[2])-1]){
+    opened(link[1],Number(link[2])-1);
+    try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  }else if(found&&(found[1]!=='more'||unlocked))opened(found[1],found[1]==='daily'?dailyIndex():+found[2]);else opened();
+  syncText();
+  if(player&&changes)flush();
+  try{sdk?.features?.LoadingAPI?.ready()}catch{diag('ready')}
+  playStatus();
+}
+start();
+</script>
+</body></html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hashiwokakero puzzle · Nine islands | Хаши · Девять островов</title>
+<meta name="description" content="Four Hashi bridge layouts match every number. Which one connects all nine islands? Найдите верную схему мостов и проверьте решение.">
+<link rel="canonical" href="https://pelfegor.github.io/north-strait/hashi/">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}
+html[lang=en] [lang=ru],html[lang=ru] [lang=en]{display:none}
+body{margin:0;color:#fff5dd;background:radial-gradient(ellipse at top left,#124859,#061e2b 78%);font:17px/1.45 system-ui,sans-serif}
+main{min-height:100vh;min-height:100svh;display:grid;align-content:center;width:min(1080px,94%);margin:auto;padding:24px 0;gap:14px 4%;grid-template-columns:39% 57%;grid-template-areas:"header board" "answer board" "foot board";grid-template-rows:auto auto auto}
+header{grid-area:header}
+.banner svg{display:block;width:100%;border-radius:48% 48% 4px 4px;margin-bottom:17px}
+.meta,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.meta{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#ffcb7b}
+button{background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+#lang{font-size:15px;letter-spacing:.03em;border:1px solid #77acae;border-radius:9px;width:50px;height:42px;color:white}
+h1{font:600 clamp(30px,4.1vw,48px)/1.05 Georgia,serif;letter-spacing:-.035em;margin:9px 0 13px}
+p{margin:0}
+#board{grid-area:board;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-self:center}
+.choice{position:relative;display:block;border:2px solid #39747e;border-radius:18px;padding:5px 6px 22px;background:radial-gradient(#a6e2d52b 1px, transparent 1px) center/18px 18px,#103f50}
+.choice svg{display:block;width:100%;fill:#ffedbf}
+.choice b{position:absolute;right:7%;bottom:5%;color:#c9e6e2;font:700 17px/1.65 system-ui;border:1px solid #86b5b7;border-radius:6px;width:1.8em;height:1.8em}
+.choice text{fill:#092e40;font:bold 28px Georgia,serif;text-anchor:middle}
+.choice:hover{border-color:#ffcb78}
+.choice[aria-pressed=true]{border-color:var(--accent)}
+.choice[aria-pressed=true] b{color:#082635;background:var(--accent);border-color:var(--accent)}
+.choice[aria-pressed=true] .cut circle,.choice.ok[aria-pressed=true] circle{fill:var(--accent)}
+#answer{grid-area:answer;min-height:4.6em;font-weight:550;color:var(--accent,#9be9d7);align-self:start}
+footer{grid-area:foot;align-self:end}
+a{color:#9be9d7;text-underline-offset:.2em}
+nav a{display:block;font-size:15px;font-weight:650;text-decoration:none}
+nav a:first-child{border-radius:12px;padding:12px 16px;color:#0b2a39;background:#ffca7a}
+nav a:first-child:hover{background:#ffe2ac}
+footer p{margin-top:15px;font-size:14px;color:#b6cfd6}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:820px){
+ main{max-width:530px;width:92%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px 0}
+ .banner{display:none}body{font-size:16px}#board{width:100%;gap:8px}h1{margin:3px 0 9px;font-size:clamp(29px,8vw,40px)}
+ .choice{border-radius:13px;padding:4px 3px 12px}.choice b{font-size:14px}
+ footer,#answer{width:100%}#answer{min-height:4.1em}nav a{font-size:14px}nav a:first-child{padding:12px}
+}
+@media(max-width:360px){body{font-size:15px}.meta{font-size:10px}nav a{font-size:13px}main{gap:10px}}
+@media(min-width:821px) and (max-height:650px){.banner{display:none}}
+</style>
+<script>
+const root=document.documentElement;
+root.lang=navigator.language.toLowerCase().startsWith('ru')?'ru':'en';
+</script></head>
+<body><main><header>
+<div class="banner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 154" aria-hidden="true">
+<defs>
+ <linearGradient id="day" x2="0" y2="1"><stop stop-color="#307780"/><stop offset="1" stop-color="#f6cf98"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe7a2"/><stop offset="1" stop-color="#ff8d62"/></linearGradient>
+ <pattern id="rays" width="32" height="4" patternUnits="userSpaceOnUse"><path d="M1 1h20" stroke="#f8d99b" opacity=".27"/></pattern>
+</defs>
+<path fill="url(#day)" d="M0 0H400V154H0Z"/>
+<circle fill="url(#sun)" cx="245" cy="85" r="68"/>
+<path d="M0 80L25 62 46 64 92 87 128 71 142 73 200 102H0M320 95L350 83 384 56 400 55V103Z" fill="#487d7d"/>
+<path d="M0 94H400V154H0Z" fill="#186071"/>
+<path d="M0 94H400V154H0Z" fill="url(#rays)"/>
+<path d="M207 97h72m-70 5h52m-61 4h57m-29 6h39m-45 5h77m-65 6h25m-32 9h54" stroke="#f6cc83" stroke-width="2"/>
+<path d="M0 115L49 113 66 98 105 94 119 77 135 75 145 86 164 88 181 111 198 115 209 123 155 120 124 128 0 134M300 126L326 114 343 116 371 99 400 92V154H225Z" fill="#113947"/>
+<path d="M113 84L120 28H136L144 84Z" fill="#fff1ce"/>
+<path d="M116 57L139 48 141 64 115 73ZM120 33L137 29 137 37 119 45Z" fill="#d25741"/>
+<path fill="#0d3243" d="M115 29V26H118V14L128 6 138 14V26H141V29ZM125 84V72H131V84ZM127 1H129V8H127Z"/>
+<path fill="#ffdf93" d="M121 16H135V25H121Z"/>
+<path fill="#fff3bd" opacity=".43" d="M135 18L397 0V44L135 23Z"/>
+<path d="M55 29q8 -1 12 5q5 -6 14 -6M289 57q6 -1 10 4q4 -6 13 -6M312 47q4 0 7 3q3 -4 9 -4" stroke="#113947" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path fill="#0b2c39" d="M0 129L80 119 148 135 242 132 325 123 400 138V154H0Z"/>
+<path d="M0 147q25 -12 50 -6t50 0t50 0t50 1t50 0t50 0t50 -1t50 -3" stroke="#23606d" fill="none" stroke-width="2"/>
+</svg>
+</div>
+<div class="meta"><span lang="en">Lighthouses and Bridges</span><span lang="ru">Маяки и мосты</span><button id="lang" type="button"><span lang="en">RU</span><span lang="ru">EN</span></button></div>
+<h1><span lang="en">Nine islands</span><span lang="ru">Девять островов</span></h1>
+<p><span lang="en">Each number counts the bridges touching its island. All four maps get the numbers right. Which one lets you walk to every island?</span><span lang="ru">Число на острове показывает, сколько к нему подходит мостов. На всех четырёх схемах числа сходятся. На какой можно обойти все острова пешком?</span></p>
+</header>
+<div id="board"><button class="choice" aria-pressed="false"><b>A</b><span class="sr"><span lang="en">Bridges between islands in reading order</span><span lang="ru">Мосты между островами по порядку чтения</span> 1–2 × 2, 1–4 × 1, 2–6 × 1, 3–7 × 1, 4–5 × 1, 4–8 × 2, 6–9 × 1</span>
+ <svg viewBox="0 0 272 212" aria-hidden="true"><path d="M28 21.5H136M28 30.5H136M28 26V79M136 26V132M244 26V132M28 79H82M23.5 79V185M32.5 79V185M136 132V185" stroke="#ffc87b" stroke-width="4"/><g transform="translate(28,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(136,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(244,26)" class="cut"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,79)"><circle r="19"/><text y="9">4</text></g><g transform="translate(82,79)"><circle r="19"/><text y="9">1</text></g><g transform="translate(136,132)"><circle r="19"/><text y="9">2</text></g><g transform="translate(244,132)" class="cut"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,185)"><circle r="19"/><text y="9">2</text></g><g transform="translate(136,185)"><circle r="19"/><text y="9">1</text></g></svg></button><button class="choice" aria-pressed="false"><b>B</b><span class="sr"><span lang="en">Bridges between islands in reading order</span><span lang="ru">Мосты между островами по порядку чтения</span> 1–2 × 2, 1–4 × 1, 2–3 × 1, 4–5 × 1, 4–8 × 2, 6–7 × 1, 6–9 × 1</span>
+ <svg viewBox="0 0 272 212" aria-hidden="true"><path d="M28 21.5H136M28 30.5H136M28 26V79M136 26H244M28 79H82M23.5 79V185M32.5 79V185M136 132H244M136 132V185" stroke="#ffc87b" stroke-width="4"/><g transform="translate(28,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(136,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(244,26)"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,79)"><circle r="19"/><text y="9">4</text></g><g transform="translate(82,79)"><circle r="19"/><text y="9">1</text></g><g transform="translate(136,132)" class="cut"><circle r="19"/><text y="9">2</text></g><g transform="translate(244,132)" class="cut"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,185)"><circle r="19"/><text y="9">2</text></g><g transform="translate(136,185)" class="cut"><circle r="19"/><text y="9">1</text></g></svg></button><button class="choice" aria-pressed="false"><b>C</b><span class="sr"><span lang="en">Bridges between islands in reading order</span><span lang="ru">Мосты между островами по порядку чтения</span> 1–2 × 1, 1–4 × 2, 2–3 × 1, 2–6 × 1, 4–5 × 1, 4–8 × 1, 6–7 × 1, 8–9 × 1</span>
+ <svg viewBox="0 0 272 212" aria-hidden="true"><path d="M28 26H136M23.5 26V79M32.5 26V79M136 26H244M136 26V132M28 79H82M28 79V185M136 132H244M28 185H136" stroke="#ffc87b" stroke-width="4"/><g transform="translate(28,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(136,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(244,26)"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,79)"><circle r="19"/><text y="9">4</text></g><g transform="translate(82,79)"><circle r="19"/><text y="9">1</text></g><g transform="translate(136,132)"><circle r="19"/><text y="9">2</text></g><g transform="translate(244,132)"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,185)"><circle r="19"/><text y="9">2</text></g><g transform="translate(136,185)"><circle r="19"/><text y="9">1</text></g></svg></button><button class="choice" aria-pressed="false"><b>D</b><span class="sr"><span lang="en">Bridges between islands in reading order</span><span lang="ru">Мосты между островами по порядку чтения</span> 1–2 × 1, 1–4 × 2, 2–6 × 2, 3–7 × 1, 4–5 × 1, 4–8 × 1, 8–9 × 1</span>
+ <svg viewBox="0 0 272 212" aria-hidden="true"><path d="M28 26H136M23.5 26V79M32.5 26V79M131.5 26V132M140.5 26V132M244 26V132M28 79H82M28 79V185M28 185H136" stroke="#ffc87b" stroke-width="4"/><g transform="translate(28,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(136,26)"><circle r="19"/><text y="9">3</text></g><g transform="translate(244,26)" class="cut"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,79)"><circle r="19"/><text y="9">4</text></g><g transform="translate(82,79)"><circle r="19"/><text y="9">1</text></g><g transform="translate(136,132)"><circle r="19"/><text y="9">2</text></g><g transform="translate(244,132)" class="cut"><circle r="19"/><text y="9">1</text></g><g transform="translate(28,185)"><circle r="19"/><text y="9">2</text></g><g transform="translate(136,185)"><circle r="19"/><text y="9">1</text></g></svg></button></div>
+<div id="answer" role="status" aria-live="polite">
+<p><span lang="en">Pick a map to check it.</span><span lang="ru">Выберите схему, чтобы проверить ответ.</span></p>
+<p hidden><span lang="en">Map A. The two islands on the far right only connect to each other. Try another map.</span><span lang="ru">Схема A. Два крайних острова справа связаны только друг с другом. Попробуйте ещё раз.</span></p>
+<p hidden><span lang="en">Map B. The three highlighted islands form a separate chain. Try another map.</span><span lang="ru">Схема B. Три выделенных острова образуют отдельную цепочку. Попробуйте ещё раз.</span></p>
+<p hidden><span lang="en">Correct! On map C you can reach every island from the 4. Now try rebuilding it from scratch.</span><span lang="ru">Верно! На схеме C от четвёрки можно дойти до любого острова. Теперь попробуйте сами расставить мосты.</span></p>
+<p hidden><span lang="en">Map D. The two 1s on the right have used their only bridge. Neither has a way out.</span><span lang="ru">Схема D. Обе единицы справа потратили свой единственный мост друг на друга. Выхода к остальным нет.</span></p>
+</div>
+<footer><nav><a href="../#free-17"><span lang="en">Build the bridges →</span><span lang="ru">Построить мосты →</span></a><a href="../#today"><span lang="en">Daily puzzle</span><span lang="ru">Карта дня</span></a></nav>
+<p><span lang="en">Classic Hashi · map 17 of 24. Also playable on</span><span lang="ru">Классические хаши · карта 17 из 24. Можно решить и на</span> <a rel="noreferrer" href="https://puzz.link/p?hashikake/9/7/3i3i1o4g1y2i1o2i1j">puzz.link</a>.</p>
+<noscript>Enable JavaScript to check an answer. Сверка ответа требует JavaScript.</noscript></footer>
+</main><script>
+document.querySelector('#lang').onclick=()=>{root.lang=root.lang==='ru'?'en':'ru';
+ for(const a of document.querySelectorAll('nav a'))a.search='?lang='+root.lang;
+};
+const choices=[...document.querySelectorAll('.choice')];
+const notes=[...document.querySelectorAll('#answer p')];
+choices.forEach((el,i)=>{el.onclick=()=>{
+ const ok=!el.querySelector('.cut');
+ el.classList.toggle('ok',ok);
+ document.body.style.setProperty('--accent',ok?'#87f2c4':'#ffab8b');
+ choices.forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
+ notes.forEach((n,j)=>n.hidden=j!==i+1);
+}});
+</script></body></html>

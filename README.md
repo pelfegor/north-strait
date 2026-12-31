@@ -4,6 +4,12 @@
 
 The game opens directly in your browser. Use **EN / RU** to switch languages while you play.
 
+**[Nine islands](https://pelfegor.github.io/north-strait/hashi/)** · Four maps match every number. Which one connects all nine islands?
+
+**[Девять островов](https://pelfegor.github.io/north-strait/hashi/)** · Числа сходятся на всех четырёх схемах. На какой можно обойти все острова пешком?
+
+[Build the bridges yourself · Построить мосты](https://pelfegor.github.io/north-strait/#free-17) · [Same puzzle on puzz.link · Решить на puzz.link](https://puzz.link/p?hashikake/9/7/3i3i1o4g1y2i1o2i1j)
+
 ## How to play
 
 Join all islands into one network. The number on an island tells you how many bridges must touch it. Tap two neighbours in the same row or column. Repeat for a double bridge, then once more to clear the channel. No crossings or jumping over islands.
